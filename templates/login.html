@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — AutoOutreach</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Epilogue:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#06060a;--ink:#f0efe8;--muted:#7a7a8a;--card:#0f0f16;--border:#1e1e2e;--lime:#c8ff00;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--ink);font-family:'Epilogue',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;}
+body::before{content:'';position:fixed;top:30%;left:50%;transform:translate(-50%,-50%);width:500px;height:500px;background:radial-gradient(circle,rgba(200,255,0,0.05),transparent 70%);pointer-events:none;}
+.box{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:48px;width:100%;max-width:420px;position:relative;z-index:1;}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;text-align:center;margin-bottom:8px;}
+.logo span{color:var(--lime);}
+.sub{text-align:center;color:var(--muted);font-size:14px;margin-bottom:36px;}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;letter-spacing:0.5px;text-transform:uppercase;font-family:'Syne',sans-serif;}
+input{width:100%;background:#13131e;border:1px solid var(--border);border-radius:8px;color:var(--ink);font-family:'Epilogue',sans-serif;font-size:15px;padding:13px 14px;outline:none;transition:border-color 0.2s;margin-bottom:18px;}
+input:focus{border-color:var(--lime);}
+.btn{width:100%;background:var(--lime);color:#000;font-family:'Syne',sans-serif;font-weight:700;font-size:15px;padding:14px;border-radius:8px;border:none;cursor:pointer;transition:all 0.2s;letter-spacing:0.3px;margin-top:4px;}
+.btn:hover{background:#a8d800;transform:translateY(-1px);}
+.btn:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+.err{background:rgba(255,68,102,0.1);border:1px solid rgba(255,68,102,0.3);color:#ff8096;font-size:13px;padding:12px;border-radius:8px;margin-top:14px;display:none;}
+.switch{text-align:center;margin-top:24px;font-size:14px;color:var(--muted);}
+.switch a{color:var(--lime);text-decoration:none;}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="logo">Auto<span>Outreach</span></div>
+  <div class="sub">Welcome back</div>
+  <label>Email</label>
+  <input type="email" id="email" placeholder="you@gmail.com">
+  <label>Password</label>
+  <input type="password" id="pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')login()">
+  <button class="btn" onclick="login()" id="btn">LOG IN</button>
+  <div class="err" id="err"></div>
+  <div class="switch">Don't have an account? <a href="/signup">Sign up free</a></div>
+</div>
+<script>
+async function login(){
+  const email=document.getElementById('email').value.trim();
+  const pass=document.getElementById('pass').value;
+  const btn=document.getElementById('btn');
+  const err=document.getElementById('err');
+  if(!email||!pass){showErr('Please fill in all fields.');return;}
+  btn.disabled=true;btn.textContent='LOGGING IN...';err.style.display='none';
+  const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pass})});
+  const d=await r.json();
+  if(d.ok){localStorage.setItem('token',d.token);localStorage.setItem('name',d.name);window.location.href='/app';}
+  else{showErr(d.msg);btn.disabled=false;btn.textContent='LOG IN';}
+}
+function showErr(m){const e=document.getElementById('err');e.textContent=m;e.style.display='block';}
+</script>
+</body>
+</html>

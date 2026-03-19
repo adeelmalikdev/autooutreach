@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — AutoOutreach</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Epilogue:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#06060a;--ink:#f0efe8;--muted:#7a7a8a;--card:#0f0f16;--s2:#15151f;--border:#1e1e2e;--lime:#c8ff00;--danger:#ff4466;--warn:#ffaa00;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--ink);font-family:'Epilogue',sans-serif;min-height:100vh;}
+nav{display:flex;align-items:center;justify-content:space-between;padding:16px 32px;border-bottom:1px solid var(--border);background:rgba(6,6,10,0.95);position:sticky;top:0;z-index:50;}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;}
+.logo span{color:var(--lime);}
+.nav-right{display:flex;align-items:center;gap:12px;}
+.user-badge{font-size:13px;color:var(--muted);}
+.btn-sm{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;padding:8px 16px;border-radius:6px;border:none;cursor:pointer;transition:all 0.18s;letter-spacing:0.3px;}
+.bp{background:var(--lime);color:#000;}
+.bp:hover{background:#a8d800;}
+.bg{background:transparent;color:var(--muted);border:1px solid var(--border);}
+.bg:hover{color:var(--ink);border-color:var(--muted);}
+
+/* Paywall */
+#paywall{display:none;position:fixed;inset:0;background:rgba(6,6,10,0.96);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(8px);}
+.pw-box{background:var(--card);border:1px solid rgba(200,255,0,0.3);border-radius:24px;padding:56px 48px;max-width:480px;text-align:center;}
+.pw-icon{font-size:48px;margin-bottom:20px;}
+.pw-box h2{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;letter-spacing:-1px;margin-bottom:12px;}
+.pw-box h2 span{color:var(--lime);}
+.pw-box p{color:var(--muted);font-size:15px;line-height:1.7;margin-bottom:32px;}
+.pw-plans{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px;}
+.pw-plan{background:var(--s2);border:1px solid var(--border);border-radius:12px;padding:20px;cursor:pointer;transition:all 0.2s;}
+.pw-plan:hover,.pw-plan.sel{border-color:var(--lime);background:rgba(200,255,0,0.05);}
+.pw-plan-name{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:6px;}
+.pw-plan-price{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--lime);}
+.pw-plan-sub{font-size:11px;color:var(--muted);}
+.pw-btn{width:100%;background:var(--lime);color:#000;font-family:'Syne',sans-serif;font-weight:700;font-size:15px;padding:15px;border-radius:8px;border:none;cursor:pointer;transition:all 0.2s;}
+.pw-btn:hover{background:#a8d800;}
+
+.wrap{max-width:920px;margin:0 auto;padding:32px 24px;}
+.tabs{display:flex;gap:4px;background:var(--card);border-radius:10px;padding:4px;margin-bottom:24px;border:1px solid var(--border);}
+.tab{flex:1;padding:9px;text-align:center;border-radius:7px;cursor:pointer;font-family:'Syne',sans-serif;font-size:11px;color:var(--muted);border:none;background:none;transition:all 0.2s;}
+.tab.active{background:var(--s2);color:var(--lime);border:1px solid var(--border);}
+.tab.done{color:#a78bfa;}
+.panel{display:none;}.panel.active{display:block;}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:14px;}
+.ct{font-family:'Syne',sans-serif;font-size:10px;color:var(--lime);letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.ct::after{content:'';flex:1;height:1px;background:var(--border);}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;text-transform:uppercase;font-family:'Syne',sans-serif;letter-spacing:0.5px;}
+input[type=text],input[type=email],input[type=password],textarea,select{width:100%;background:var(--s2);border:1px solid var(--border);border-radius:8px;color:var(--ink);font-family:'Epilogue',sans-serif;font-size:14px;padding:11px 13px;outline:none;transition:border-color 0.2s;}
+input:focus,textarea:focus,select:focus{border-color:var(--lime);}
+textarea{resize:vertical;line-height:1.6;}
+.field{margin-bottom:14px;}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.drop{border:2px dashed var(--border);border-radius:10px;padding:24px;text-align:center;cursor:pointer;transition:all 0.2s;background:var(--s2);margin-bottom:12px;}
+.drop:hover,.drop.over{border-color:var(--lime);background:rgba(200,255,0,0.04);}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:7px;}
+.chip{background:rgba(124,58,237,0.15);border:1px solid rgba(124,58,237,0.3);color:#a78bfa;font-family:'Syne',sans-serif;font-size:9px;padding:2px 7px;border-radius:4px;cursor:pointer;}
+.chip:hover{background:rgba(124,58,237,0.28);}
+.btn{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;padding:11px 20px;border-radius:8px;border:none;cursor:pointer;transition:all 0.18s;letter-spacing:0.5px;}
+.bprimary{background:var(--lime);color:#000;box-shadow:0 0 16px rgba(200,255,0,0.2);}
+.bprimary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 0 24px rgba(200,255,0,0.35);}
+.bprimary:disabled{opacity:0.35;cursor:not-allowed;}
+.bghost{background:transparent;color:var(--muted);border:1px solid var(--border);}
+.bghost:hover{color:var(--ink);border-color:var(--muted);}
+.bdanger{background:rgba(255,68,102,0.1);color:var(--danger);border:1px solid rgba(255,68,102,0.3);}
+.brow{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap;}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+.stat{background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;}
+.sn{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;}
+.sg{color:var(--lime);}.sp{color:#a78bfa;}.sr{color:var(--danger);}.sw{color:var(--warn);}
+.sl{font-size:11px;color:var(--muted);margin-top:2px;}
+.prog{height:5px;background:var(--border);border-radius:3px;overflow:hidden;margin:12px 0;}
+.progf{height:100%;background:linear-gradient(90deg,#7c3aed,var(--lime));border-radius:3px;transition:width 0.4s;}
+.log{background:#05050c;border:1px solid var(--border);border-radius:8px;padding:12px;font-family:'Syne',monospace;font-size:10px;max-height:190px;overflow-y:auto;margin-top:12px;}
+.ll{display:flex;gap:8px;padding:2px 0;}
+.lt{color:var(--muted);flex-shrink:0;}
+.lk{color:var(--lime);}.le{color:var(--danger);}.li{color:var(--warn);}.ln{color:#a78bfa;}
+.sldr{display:flex;align-items:center;gap:10px;}
+input[type=range]{flex:1;height:4px;-webkit-appearance:none;background:var(--border);border-radius:2px;border:none;padding:0;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--lime);cursor:pointer;}
+.sv{font-family:'Syne',sans-serif;font-size:12px;color:var(--lime);min-width:32px;}
+.ib{border-radius:8px;padding:12px 14px;font-size:12px;line-height:1.7;margin-top:8px;}
+.ibg{background:rgba(200,255,0,0.05);border:1px solid rgba(200,255,0,0.15);color:#c0f060;}
+.ibw{background:rgba(255,170,0,0.06);border:1px solid rgba(255,170,0,0.2);color:#ffd080;}
+.pw-row{position:relative;}
+.pw-row input{padding-right:40px;}
+.pwtog{position:absolute;right:10px;top:50%;transform:translateY(-50%);cursor:pointer;background:none;border:none;font-size:15px;}
+.tr{display:flex;gap:8px;margin-top:6px;}
+.tr input{flex:1;}
+.tbl-wrap{overflow-x:auto;border-radius:8px;border:1px solid var(--border);margin-top:10px;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th{font-family:'Syne',sans-serif;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;padding:8px 10px;border-bottom:1px solid var(--border);background:var(--s2);text-align:left;}
+td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,0.04);}
+tr:last-child td{border-bottom:none;}
+</style>
+</head>
+<body>
+
+<!-- Paywall Overlay -->
+<div id="paywall">
+  <div class="pw-box">
+    <div class="pw-icon">⚡</div>
+    <h2>Unlock <span>AutoOutreach</span></h2>
+    <p>Subscribe to start sending automated cold emails. Cancel anytime.</p>
+    <div class="pw-plans">
+      <div class="pw-plan sel" id="plan9" onclick="selPlan('9')">
+        <div class="pw-plan-name">STARTER</div>
+        <div class="pw-plan-price">$9</div>
+        <div class="pw-plan-sub">/ month · 20 emails/day</div>
+      </div>
+      <div class="pw-plan" id="plan29" onclick="selPlan('29')">
+        <div class="pw-plan-name">PRO</div>
+        <div class="pw-plan-price">$29</div>
+        <div class="pw-plan-sub">/ month · 50 emails/day</div>
+      </div>
+    </div>
+    <button class="pw-btn" onclick="subscribe()" id="subBtn">SUBSCRIBE NOW →</button>
+  </div>
+</div>
+
+<nav>
+  <div class="logo">Auto<span>Outreach</span></div>
+  <div class="nav-right">
+    <span class="user-badge" id="userName"></span>
+    <button class="btn-sm bg" onclick="manageSubscription()" id="manageBtn" style="display:none">Manage Plan</button>
+    <button class="btn-sm bg" onclick="logout()">Log Out</button>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="tabs">
+    <button class="tab active" id="t1" onclick="goTab(1)">① GMAIL</button>
+    <button class="tab" id="t2" onclick="goTab(2)">② LEADS</button>
+    <button class="tab" id="t3" onclick="goTab(3)">③ EMAIL</button>
+    <button class="tab" id="t4" onclick="goTab(4)">④ SEND</button>
+  </div>
+
+  <!-- TAB 1 -->
+  <div class="panel active" id="tab1">
+    <div class="card">
+      <div class="ct">Gmail SMTP Setup</div>
+      <div class="ib ibw" style="margin-bottom:16px">🔐 Your App Password is never stored. It's used only for the active campaign session.</div>
+      <div class="r2">
+        <div class="field"><label>Your Gmail</label><input type="email" id="gmail" placeholder="you@gmail.com"></div>
+        <div class="field"><label>Sender Name</label><input type="text" id="sname" placeholder="Ahmed Khan"></div>
+      </div>
+      <div class="field">
+        <label>Google App Password</label>
+        <div class="pw-row">
+          <input type="password" id="apppass" placeholder="xxxx xxxx xxxx xxxx">
+          <button class="pwtog" onclick="togglePw()">👁</button>
+        </div>
+        <div class="ib ibw" style="margin-top:8px;font-size:11px;">📌 Get it at: myaccount.google.com → Security → 2-Step Verification → App passwords</div>
+      </div>
+      <div class="field">
+        <label>Test Connection</label>
+        <div class="tr">
+          <input type="email" id="testTo" placeholder="Send test to...">
+          <button class="btn bprimary" onclick="sendTest()" id="btnTest">SEND TEST</button>
+        </div>
+        <div id="testResult" style="margin-top:8px;font-size:12px;display:none"></div>
+      </div>
+      <div class="brow"><button class="btn bprimary" onclick="goTab(2)">NEXT → LEADS</button></div>
+    </div>
+  </div>
+
+  <!-- TAB 2 -->
+  <div class="panel" id="tab2">
+    <div class="card">
+      <div class="ct">Upload Leads CSV</div>
+      <div class="drop" id="dz" onclick="document.getElementById('fi').click()"
+           ondragover="event.preventDefault();this.classList.add('over')"
+           ondragleave="this.classList.remove('over')"
+           ondrop="onDrop(event)">
+        <div style="font-size:26px;margin-bottom:8px">📋</div>
+        <p style="color:var(--muted);font-size:13px"><strong style="color:var(--ink)">Click to browse</strong> or drag & drop CSV</p>
+        <input type="file" id="fi" accept=".csv" style="display:none" onchange="readF(this.files[0])">
+      </div>
+      <div style="text-align:center;color:var(--muted);font-size:11px;margin:8px 0">— OR paste CSV —</div>
+      <textarea id="csv" rows="4" placeholder="prospect_first_name,prospect_last_name,contact_professions_email,prospect_company_name" oninput="parseCSV()"></textarea>
+      <div id="prev" style="display:none;margin-top:14px">
+        <div class="ct">Loaded Leads</div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Company</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table></div>
+        <p id="cnt" style="font-size:11px;color:var(--muted);margin-top:7px;text-align:right"></p>
+      </div>
+      <div class="brow"><button class="btn bprimary" id="n2" onclick="goTab(3)" disabled>NEXT → COMPOSE</button></div>
+    </div>
+  </div>
+
+  <!-- TAB 3 -->
+  <div class="panel" id="tab3">
+    <div class="card">
+      <div class="ct">Email Template</div>
+      <div class="field">
+        <label>Subject</label>
+        <div class="chips">
+          <span style="font-size:10px;color:var(--muted);margin-right:3px">Insert:</span>
+          <span class="chip" onclick="ins('sj','{{first_name}}')">{{first_name}}</span>
+          <span class="chip" onclick="ins('sj','{{company}}')">{{company}}</span>
+        </div>
+        <input type="text" id="sj" value="More clients for {{company}} — without you lifting a finger">
+      </div>
+      <div class="field">
+        <label>Body</label>
+        <div class="chips">
+          <span style="font-size:10px;color:var(--muted);margin-right:3px">Insert:</span>
+          <span class="chip" onclick="ins('bd','{{first_name}}')">{{first_name}}</span>
+          <span class="chip" onclick="ins('bd','{{last_name}}')">{{last_name}}</span>
+          <span class="chip" onclick="ins('bd','{{company}}')">{{company}}</span>
+          <span class="chip" onclick="ins('bd','{{your_name}}')">{{your_name}}</span>
+          <span class="chip" onclick="ins('bd','{{your_email}}')">{{your_email}}</span>
+        </div>
+        <textarea id="bd" rows="13">Hi {{first_name}},
+
+I came across {{company}} and noticed you're doing incredible work in the fitness/wellness space.
+
+One thing I've seen hold back a lot of coaches is inconsistent content — no time to write blog posts, social captions, or email newsletters while also running a business and coaching clients.
+
+That's exactly where I come in. I help fitness and wellness coaches get a steady stream of high-quality content so you can focus on what you do best: transforming lives.
+
+Here's what I offer:
+✅ SEO blog posts that rank on Google
+✅ Social media content that grows your following
+✅ Email newsletters that keep your audience engaged
+✅ Sales copy that converts visitors into paying clients
+
+I'd love to send you a FREE sample piece of content — no strings attached.
+
+Would you be open to a quick chat this week?
+
+Best,
+{{your_name}}
+{{your_email}}</textarea>
+      </div>
+      <div class="brow">
+        <button class="btn bghost" onclick="goTab(2)">← BACK</button>
+        <button class="btn bprimary" onclick="goTab(4)">LAUNCH 🚀</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4 -->
+  <div class="panel" id="tab4">
+    <div class="stats">
+      <div class="stat"><div class="sn sp" id="sT">0</div><div class="sl">Total</div></div>
+      <div class="stat"><div class="sn sg" id="sS">0</div><div class="sl">Sent ✅</div></div>
+      <div class="stat"><div class="sn sr" id="sE">0</div><div class="sl">Failed ❌</div></div>
+      <div class="stat"><div class="sn sw" id="sK">0</div><div class="sl">Skipped</div></div>
+    </div>
+    <div class="card">
+      <div class="ct">Campaign Settings</div>
+      <div class="r2">
+        <div class="field">
+          <label>Delay Between Emails</label>
+          <div class="sldr">
+            <input type="range" id="dr" min="3" max="60" value="10" oninput="document.getElementById('dv').textContent=this.value+'s'">
+            <span class="sv" id="dv">10s</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Daily Limit</label>
+          <select id="dl">
+            <option value="10">10 / day — safest</option>
+            <option value="20" selected>20 / day — recommended</option>
+            <option value="50">50 / day</option>
+          </select>
+        </div>
+      </div>
+      <div class="ib ibg">⚡ <strong>Fully Automatic:</strong> Emails send directly via Gmail SMTP. Live log updates below.</div>
+      <div class="prog"><div class="progf" id="pf" style="width:0%"></div></div>
+      <p id="pt" style="font-size:12px;color:var(--muted);text-align:center">Ready — press Start</p>
+      <div class="brow" style="justify-content:center;margin-top:14px">
+        <button class="btn bprimary" id="bStart" onclick="startCampaign()">🚀 START SENDING</button>
+        <button class="btn bdanger" id="bStop" onclick="stopCampaign()" disabled>⏹ STOP</button>
+        <button class="btn bghost" onclick="goTab(3)">← BACK</button>
+      </div>
+      <div class="log" id="logBox"><div class="ll"><span class="lt">--:--:--</span><span class="li">Ready when you are.</span></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+var leads=[], polling=null, lastLogLen=0;
+
+// ── Init ──
+(async function(){
+  const token=localStorage.getItem('token');
+  if(!token){window.location.href='/login';return;}
+  const r=await fetch('/api/me',{headers:{Authorization:'Bearer '+token}});
+  const d=await r.json();
+  if(!d.ok){window.location.href='/login';return;}
+  document.getElementById('userName').textContent=d.name||d.email;
+  if(!d.subscribed){document.getElementById('paywall').style.display='flex';}
+  else{document.getElementById('manageBtn').style.display='block';}
+  const params=new URLSearchParams(window.location.search);
+  if(params.get('subscribed')){window.location.href='/app';}
+})();
+
+// ── Paywall ──
+var selPlanVal='9';
+function selPlan(v){
+  selPlanVal=v;
+  document.getElementById('plan9').classList.toggle('sel',v==='9');
+  document.getElementById('plan29').classList.toggle('sel',v==='29');
+}
+async function subscribe(){
+  const btn=document.getElementById('subBtn');
+  btn.disabled=true;btn.textContent='LOADING...';
+  const r=await fetch('/api/create-checkout',{method:'POST',headers:{Authorization:'Bearer '+localStorage.getItem('token'),'Content-Type':'application/json'},body:JSON.stringify({plan:selPlanVal})});
+  const d=await r.json();
+  if(d.ok){window.location.href=d.url;}
+  else{alert(d.msg);btn.disabled=false;btn.textContent='SUBSCRIBE NOW →';}
+}
+async function manageSubscription(){
+  const r=await fetch('/api/create-portal',{method:'POST',headers:{Authorization:'Bearer '+localStorage.getItem('token')}});
+  const d=await r.json();
+  if(d.ok) window.location.href=d.url;
+}
+function logout(){localStorage.clear();window.location.href='/';}
+
+// ── Tabs ──
+function goTab(n){
+  for(var i=1;i<=4;i++){document.getElementById('tab'+i).classList.remove('active');var t=document.getElementById('t'+i);t.classList.remove('active','done');}
+  document.getElementById('tab'+n).classList.add('active');document.getElementById('t'+n).classList.add('active');
+  for(var i=1;i<n;i++) document.getElementById('t'+i).classList.add('done');
+  if(n===4){document.getElementById('sT').textContent=leads.length;['sS','sE','sK'].forEach(function(id){document.getElementById(id).textContent=0;});document.getElementById('pf').style.width='0%';document.getElementById('pt').textContent='Ready — press Start';document.getElementById('bStart').disabled=false;document.getElementById('bStop').disabled=true;document.getElementById('logBox').innerHTML='';lastLogLen=0;addLog('Ready. '+leads.length+' leads loaded.','i');}
+}
+
+// ── Auth header ──
+function ah(){return {Authorization:'Bearer '+localStorage.getItem('token'),'Content-Type':'application/json'};}
+
+// ── Gmail ──
+function togglePw(){var e=document.getElementById('apppass');e.type=e.type==='password'?'text':'password';}
+async function sendTest(){
+  var gmail=document.getElementById('gmail').value.trim();
+  var pass=document.getElementById('apppass').value;
+  var name=document.getElementById('sname').value.trim()||'AutoOutreach';
+  var to=document.getElementById('testTo').value.trim();
+  if(!gmail||!pass){alert('Fill in Gmail and App Password first.');return;}
+  if(!to){alert('Enter test email address.');return;}
+  var btn=document.getElementById('btnTest');var res=document.getElementById('testResult');
+  btn.disabled=true;btn.textContent='SENDING...';res.style.display='none';
+  const r=await fetch('/api/test-smtp',{method:'POST',headers:ah(),body:JSON.stringify({gmail,app_pass:pass,sender_name:name,test_to:to})});
+  const d=await r.json();
+  btn.disabled=false;btn.textContent='SEND TEST';res.style.display='block';
+  res.innerHTML=d.ok?'<span style="color:var(--lime)">✅ '+d.msg+'</span>':'<span style="color:var(--danger)">❌ '+d.msg+'</span>';
+}
+
+// ── CSV ──
+function onDrop(e){e.preventDefault();document.getElementById('dz').classList.remove('over');if(e.dataTransfer.files[0])readF(e.dataTransfer.files[0]);}
+function readF(f){var r=new FileReader();r.onload=function(ev){document.getElementById('csv').value=ev.target.result;parseCSV();};r.readAsText(f);}
+function parseCSV(){
+  var raw=document.getElementById('csv').value.trim();
+  if(!raw)return;
+  var lines=raw.split('\n').filter(function(l){return l.trim();});
+  if(lines.length<2)return;
+  var hdrs=split(lines[0]).map(function(h){return h.toLowerCase().replace(/["\r\s]/g,'');});
+  function col(ns){for(var i=0;i<ns.length;i++){var x=hdrs.indexOf(ns[i]);if(x>=0)return x;}return -1;}
+  var iF=col(['prospect_first_name','first_name','firstname']);
+  var iL=col(['prospect_last_name','last_name','lastname']);
+  var iE=col(['contact_professions_email','contact_professional_email','professional_email','email','prospect_email']);
+  var iC=col(['prospect_company_name','company_name','company','organization']);
+  leads=[];
+  for(var i=1;i<lines.length;i++){
+    var v=split(lines[i]).map(function(x){return x.replace(/["\r]/g,'').trim();});
+    var em=iE>=0?v[iE]||'':'';
+    if(!em||em.indexOf('@')<0)continue;
+    leads.push({first:iF>=0?v[iF]||'':'',last:iL>=0?v[iL]||'':'',email:em,company:iC>=0?v[iC]||'':''});
+  }
+  var tb=document.getElementById('tbody');tb.innerHTML='';
+  leads.slice(0,12).forEach(function(l,i){var tr=document.createElement('tr');tr.innerHTML='<td style="color:var(--muted)">'+(i+1)+'</td><td>'+l.first+' '+l.last+'</td><td style="font-size:11px">'+l.email+'</td><td>'+l.company+'</td>';tb.appendChild(tr);});
+  if(leads.length>12){var tr=document.createElement('tr');tr.innerHTML='<td colspan="4" style="text-align:center;color:var(--muted);padding:8px">+'+(leads.length-12)+' more</td>';tb.appendChild(tr);}
+  document.getElementById('cnt').textContent=leads.length+' leads with valid emails';
+  document.getElementById('prev').style.display='block';
+  document.getElementById('n2').disabled=leads.length===0;
+}
+function split(line){var res=[],cur='',inQ=false;for(var i=0;i<line.length;i++){var c=line[i];if(c==='"'){inQ=!inQ;}else if(c===','&&!inQ){res.push(cur);cur='';}else cur+=c;}res.push(cur);return res;}
+function ins(id,v){var el=document.getElementById(id);var s=el.selectionStart,e=el.selectionEnd;el.value=el.value.slice(0,s)+v+el.value.slice(e);el.focus();el.selectionStart=el.selectionEnd=s+v.length;}
+
+// ── Campaign ──
+async function startCampaign(){
+  var gmail=document.getElementById('gmail').value.trim();
+  var pass=document.getElementById('apppass').value;
+  if(!gmail||!pass){alert('Set up Gmail in Tab 1 first!');goTab(1);return;}
+  if(!leads.length){alert('Load leads first!');return;}
+  var config={gmail,app_pass:pass,sender_name:document.getElementById('sname').value||'AutoOutreach',subject:document.getElementById('sj').value,body:document.getElementById('bd').value,leads,delay:parseInt(document.getElementById('dr').value),daily_limit:parseInt(document.getElementById('dl').value)};
+  const r=await fetch('/api/start',{method:'POST',headers:ah(),body:JSON.stringify(config)});
+  const d=await r.json();
+  if(d.ok){document.getElementById('bStart').disabled=true;document.getElementById('bStop').disabled=false;startPolling();}
+  else alert('Error: '+d.msg);
+}
+async function stopCampaign(){
+  await fetch('/api/stop',{method:'POST',headers:ah()});
+  document.getElementById('bStop').disabled=true;
+}
+function startPolling(){if(polling)clearInterval(polling);polling=setInterval(poll,1500);}
+async function poll(){
+  const r=await fetch('/api/status',{headers:{Authorization:'Bearer '+localStorage.getItem('token')}});
+  const d=await r.json();
+  document.getElementById('sS').textContent=d.sent;
+  document.getElementById('sE').textContent=d.failed;
+  document.getElementById('sK').textContent=d.skipped;
+  var pct=d.total>0?Math.round((d.sent+d.failed+d.skipped)/d.total*100):0;
+  document.getElementById('pf').style.width=pct+'%';
+  if(d.total>0)document.getElementById('pt').textContent=(d.sent+d.failed+d.skipped)+' of '+d.total+' processed';
+  if(d.log.length>lastLogLen){for(var i=lastLogLen;i<d.log.length;i++){var e=d.log[i];var cls=e.level==='ok'?'k':e.level==='error'?'e':e.level==='warn'?'i':'n';addLog(e.msg,cls);}lastLogLen=d.log.length;}
+  if(!d.running){clearInterval(polling);polling=null;document.getElementById('bStart').disabled=false;document.getElementById('bStop').disabled=true;}
+}
+function addLog(msg,type){var box=document.getElementById('logBox');var now=new Date().toTimeString().slice(0,8);var el=document.createElement('div');el.className='ll';el.innerHTML='<span class="lt">'+now+'</span><span class="l'+type+'">'+msg+'</span>';box.appendChild(el);box.scrollTop=box.scrollHeight;}
+</script>
+</body>
+</html>
